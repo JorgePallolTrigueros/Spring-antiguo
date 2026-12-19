@@ -19,10 +19,9 @@
     <class>com.pallol.novela.entities.Product</class>
     <exclude-unlisted-classes>false</exclude-unlisted-classes>
     <properties>
-      <property name="javax.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/noveladb?zeroDateTimeBehavior=convertToNull"/>
-      <property name="javax.persistence.jdbc.user" value="novela"/>
+            <!-- La conexión la aporta el proceso que crea la unidad de persistencia. -->
+            <property name="javax.persistence.schema-generation.database.action" value="none"/>
       <property name="javax.persistence.jdbc.driver" value="com.mysql.jdbc.Driver"/>
-      <property name="javax.persistence.jdbc.password" value="Kojinanjo1"/>
     </properties>
   </persistence-unit>
 </persistence>
