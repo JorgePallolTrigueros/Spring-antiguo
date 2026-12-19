@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.pallol.novela;
 
 import com.pallol.novela.entities.Categoria;
@@ -10,101 +5,43 @@ import com.pallol.novela.entities.Novela;
 import com.pallol.novela.repository.CategoriaRepository;
 import com.pallol.novela.repository.NovelaRepository;
 import com.pallol.novela.service.NovelaService;
-import java.util.List;
-import javax.transaction.Transactional;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.AfterAll;
-import static org.junit.jupiter.api.Assertions.*;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.transaction.annotation.Transactional;
 
-/**
- *
- * @author Jessai
- */
-@SpringBootTest()
-@RunWith(SpringRunner.class)
-public class NovelaTest {
+import static org.junit.jupiter.api.Assertions.*;
 
-    @Autowired
-    private NovelaRepository novelaRepository;
-    
-    @Autowired
-    private CategoriaRepository categoriaRepository;
+@BaseTemporal
+class NovelaTest {
+    @Autowired NovelaRepository novelaRepository;
+    @Autowired CategoriaRepository categoriaRepository;
+    @Autowired NovelaService novelaService;
 
-    @Autowired
-    private NovelaService novelaService;
-
-    public NovelaTest() {
-    }
-
-    @BeforeAll
-    public static void setUpClass() {
-    }
-
-    @AfterAll
-    public static void tearDownClass() {
-    }
-
-    @BeforeEach
-    public void setUp() {
-    }
-
-    @AfterEach
-    public void tearDown() {
-    }
-
-    // TODO add test methods here.
-    // The methods must be annotated with annotation @Test. For example:
-    //
     @Test
     @Transactional
-    public void novelaTest() {
-        // Consulta Novelas
-        List<Novela> lstNovela = novelaRepository.obtieneNovelaPorCategoria(1);
-
-        lstNovela.stream().forEach(novela -> {
-            System.out.println(novela.getNombre());
-        });
-
-        assertTrue(lstNovela.size() > 0);
-
-        //Inserta novelas
+    void novelaTest() {
         Categoria categoria = new Categoria();
-        categoria.setNombre("Categoria Test");
+        categoria.setNombre("Ficción");
         categoria = categoriaRepository.save(categoria);
-        
+
         Novela novela = new Novela();
-        novela.setAnotacion("AnotacionTestSpring");
-        novela.setDescripciong("Descripciong TestSpring");
-        novela.setDescripcionp("Descripcionp TestSpring");
-        novela.setNombre("Nombre Novela TestSpring");
-        novela.setNotas("Notas");
-        novela.setImagen("Imagen");
+        novela.setAnotacion("Edición de prueba");
+        novela.setDescripciong("Una historia en el puerto.");
+        novela.setDescripcionp("Historia breve");
+        novela.setNombre("El puerto");
+        novela.setNotas("Primera edición");
+        novela.setImagen("puerto.jpg");
         novela.setPrecio(100);
         novela.setCategoriaIdFk(categoria);
-        
         novela = novelaService.creaOActualizaNovela(novela);
+        Integer id = novela.getNovelaId();
+        assertNotNull(id);
+        assertEquals(id, novelaRepository.obtieneNovelaPorCategoria(categoria.getCategoriaId()).get(0).getNovelaId());
 
-        assertTrue(novela.getNovelaId() != null);
-
-        // Actualiza Novela
-        novela.setNombre("Nombre Actualiado Test Spring");
+        novela.setNombre("El faro");
         novela = novelaService.creaOActualizaNovela(novela);
-
-        assertTrue("Nombre Actualiado Test Spring".equals(novela.getNombre()));
-
-        // Elimina novela
-        novelaService.eliminaNovelaPorId(novela.getNovelaId());
-        
-        novela = novelaService.muestraNovelaConDetallesPorId(novela.getNovelaId());
-        
-        assertTrue(novela == null);
-        
+        assertEquals("El faro", novela.getNombre());
+        novelaService.eliminaNovelaPorId(id);
+        assertFalse(novelaRepository.existsById(id));
     }
 }
